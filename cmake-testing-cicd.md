@@ -131,7 +131,35 @@ make
 
 ### Добавление сторонних библиотек
 
-**TODO**
+Чтобы читать и записывать JSON-файлы, подключим в CMakeLists.txt библиотеку [nlohman json](https://github.com/nlohmann).
+Есть несколько способов это сделать; мы воспользуемся модулем CMake, который называется `FetchContent` и позволяет прямо в процессе конфигурации CMake загружать библиотеки с ресурсов наподобие GitHub.
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(
+        nlohmann
+        GIT_REPOSITORY  "https://github.com/nlohmann/json"
+        GIT_TAG         "develop"
+)
+FetchContent_MakeAvailable(nlohmann)
+```
+
+Здесь мы загрузили библиотеку из репозитория (ветку `develop`), дали ей внутреннее имя `nlohmann`.
+Команда `FetchContent_MakeAvailable` запускает CMake в самой библиотеке (а как же, её тоже надо сконфигурировать перед использованием).
+
+После того, как добавили таргет `graphConverter`, следует добавить к нему в компоновщике таргет `nlohmann_json` из библиотеки `nlohmann_json`:
+
+```cmake
+target_link_libraries(graphConverter PRIVATE nlohmann_json::nlohmann_json)
+```
+(библиотека называется именно `nlohmann_json` - это имя проекта в `CMakeLists.txt` библиотеки, а не `nlohmann` - это просто внутреннее имя, которое мы использовали для обозначения библиотеки при работе с модулем `FetchContent`).
+
+Теперь можно использовать библиотеку в коде:
+
+```cpp
+#include "nlohmann/json.hpp"
+```
+
 
 ### Что ещё полезно знать
 
