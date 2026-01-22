@@ -234,11 +234,15 @@ add_executable(
 target_link_libraries(graphTest GTest::gtest_main)
 target_link_libraries(graphTest nlohmann_json::nlohmann_json)
 
+include(GoogleTest)
+gtest_discover_tests(graphTest)
 ```
 
 ### Написание простых тестов
 
-**TODO**
+
+
+**TODO** базовые макросы EXPECT_..., ASSERT_...; запуск из терминала через `ctest` (https://google.github.io/googletest/quickstart-cmake.html);
 
 ### Что ещё полезно знать
 
