@@ -207,7 +207,34 @@ target_link_libraries(graphConverter PRIVATE nlohmann_json::nlohmann_json)
 
 ### Подключение в CMake-проекте
 
-**TODO**
+> [!TIP]
+> тег в репозитории: `gtest`
+
+Аналогично библиотеке `json`, будем использовать `FetchContent`:
+
+```cmake
+FetchContent_Declare(
+        googletest
+        GIT_REPOSITORY  "https://github.com/google/googletest"
+        GIT_TAG "main"
+)
+FetchContent_MakeAvailable(googletest)
+```
+
+после чего подключим библиотеку GTest в отдельный таргет с тестами:
+
+```cmake
+# подключаем CTest - систему управления тестами в CMake
+enable_testing()
+
+add_executable(
+  graphTest
+  # ... необходимые файлы кода
+)
+target_link_libraries(graphTest GTest::gtest_main)
+target_link_libraries(graphTest nlohmann_json::nlohmann_json)
+
+```
 
 ### Написание простых тестов
 
