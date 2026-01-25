@@ -32,6 +32,7 @@
 | вход (`input.json`)   | граф                                         | выход (`out.txt`) |
 | --------------------- | -------------------------------------------- | ----------------- |
 | ![[graphExample.png]] | <img src="graphExamplePpoint.png" width=200> | a-b<br>b-c<br>c-c |
+
 Наш проект будет иметь следующую структуру:
 * src/
 	* graph/
@@ -240,9 +241,35 @@ gtest_discover_tests(graphTest)
 
 ### Написание простых тестов
 
+Тесты группируются в наборы (suites).
+Синтаксис такой:
 
+```cpp
+TEST(SuiteName, TestName)
+{
+  // код теста
+}
+```
 
-**TODO** базовые макросы EXPECT_..., ASSERT_...; запуск из терминала через `ctest` (https://google.github.io/googletest/quickstart-cmake.html);
+Внутри тестов можно использовать макросы `EXPECT_...` и `ASSERT_...`: первые проверяют некоторое условие, вторые проверяют и в случае неудачи прерывают выполнение теста.
+
+Примеры:
+```cpp
+EXPECT_EQ(x, 1);
+EXPECT_TRUE(x | y);
+EXPECT_GE(x, 0); // greater or equal to
+EXPECT_NEAR(a, b, 1e-6);
+```
+
+Написав тесты, можно их запустить:
+
+```bash
+cmake -S . -B build
+cmake --build build
+cd build
+ctest
+```
+и увидеть вывод (если в терминале включены цвета, он даже будет подкрашен).
 
 Большинство современных IDE содержат какой-нибудь UI, позволяющий работать с CTest + Google Test.
 Например, так выглядит UI в VSCode (я добавил в проект 4 теста - 1 для класса `Graph`, 2 для `Reader` и 1 для `Writer`):
