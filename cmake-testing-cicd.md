@@ -268,9 +268,14 @@ gtest_discover_tests(graphTest)
 Как правило, для этого на сервере создаётся виртуальная машина (новая, "с чистого листа", чтобы проверить воспроизводимость).
 Это называется *Continuous Integration*.
 
-На рисунке ниже пример: 4 коммита в репозиторий (3 в ветку `ci/actions` и один merge-коммит в ветку `main`) и страница [GitHub Actions](https://github.com/zuevval/cpp_project_example/actions) - одного из наиболее популярных сервисов для Continuous Integration, который настроен и использован в репозитории.
+На рисунке под спойлером ниже пример: 4 коммита в репозиторий (3 в ветку `ci/actions` и один merge-коммит в ветку `main`) и страница [GitHub Actions](https://github.com/zuevval/cpp_project_example/actions) - одного из наиболее популярных сервисов для Continuous Integration, который настроен и использован в репозитории.
 
+<details>
+<summary> GitGub Actions: иллюстрация </summary>
 <img src=actionsGh.png>
+</details>
+
+---
 
 Если же, помимо автоматизированных тестов, можно там же в облаке запустить автоматическую процедуру, которая соберёт проект до готового к использованию состояния (т.е. для проекта на C++ это означает, что будет скомпилированы необходимые бинарные файлы), то это называется *Continuous Delivery*.
 
@@ -278,11 +283,79 @@ gtest_discover_tests(graphTest)
 
 ### GitHub Actions
 
-**TODO**
+В нашем репозитории, как уже упомянуто выше, используется GitHub Actions - сервис CI, простой в использовании, а также бесплатный (до определённого лимита) и интегрированный с Git-хостингом GitHub.
+Чтобы подключить Actions, достаточно в свой репозиторий в папку `.github/workflows` положить конфигурационный файл на простом языке разметки YAML с любым названием.
+Файл [здесь](https://github.com/zuevval/cpp_project_example/blob/main/.github/workflows/cpp-ci.yml), ниже под спойлером вариант с пояснительными комментариями.
+
+<details>
+  <summary>.github/workflows/cpp-ci.yml</summary>
+
+```yaml
+name: Cpp CI
+
+on:
+  push:  # запускается при обновлении кода на сервере
+    branches: [ main, develop ] # но только в ветках main и develop
+  pull_request: # или на pull request
+    branches: [ main, develop ]
+
+jobs:
+  test:  # задача с именем "test"
+    runs-on: ubuntu-latest # запускается на виртуальной машине с ОС Ubuntu последней версии
+    steps:
+      - uses: actions/checkout@v3  # используется подзадача - готовый блок для скачивания кода репозитория на виртуальную машину https://github.com/actions/checkout
+      - name: Setup Cpp # второй шаг имеет имя
+        uses: aminya/setup-cpp@v1 # основывается на блоке https://github.com/aminya/setup-cpp
+        with: # с некоторыми параметрами
+          compiler: gcc
+          cmake: true
+      - name: Build # шаг с именем Build
+        run: cmake -S . -B build && cmake --build build  # эта команда исполняется в консоли
+      - name: Test
+        run: cd build && ctest --output-on-failure
+        if: success() || failure() # даже если предыдущий шаг завершился неудачей, этот будет исполнен
+      - name: Publish tests artifacts
+        uses: actions/upload-artifact@v4 # https://github.com/actions/upload-artifact
+        with:
+          name: tests-output
+          path: ./build  # папка build будет добавлена в архив артефактов сборки
+        if: success() || failure()
+```
+</details>
+
+---
+
+По результатам каждого запуска благодаря шагу `Publish tests artifacts` будут в случае успеха сохранены артефакты в zip-архиве. Несколько месяцев их можно скачать с GitHub ([пример](https://github.com/zuevval/cpp_project_example/actions/runs/21334534095)).
+
+
+Современные IDE часто предлагают плагины для наблюдением за статусом GitHub Actions.
 
 <img src=actionsVscode.png width=400>
 
+### Jenkins
+
+GitHub Actions - проприетарный инструмент, который работает на серверах GitHub.
+Но есть инструменты и для тех, кто хочет больше контроля над своим CI.
+Пожалуй самый известный - open-source проект [Jenkins](https://www.jenkins.io/).
+Это развитие проекта Hudson, разработанного в Sun Microsystems; конечно, Hudson был написан на Java, поэтому Jenkins тоже.
+
+Допустим, у Вас есть сервер, на котором Вы хотите запускать CI.
+На этом же сервере (ну или, возможно, на другом) запускается программа-*контроллер*, которая следит за выполнением задач.
+Подключившись к серверу, разработчик может наблюдать и управлять контроллером.
+
+> Как выглядит приборная панель Jenkins, можно посмотреть в [Wikipedia](https://en.wikipedia.org/wiki/Jenkins_%28software%29#/media/File:Updated-jenkins-view.png).
+
+Вид приборной панели и сами задачи можно настраивать с помощью конфигурационных файлов на сервере.
+
 ### Что ещё полезно знать
 
-**TODO**
+* Помимо юнит-тестов, CI может включать различные другие проверки, такие как
+   * Линтеры / форматтеры, т.е. проверки соответствия кода принятому стилю кодирования
+   * Расчёт покрытия тестами (Code coverage) - проверка того, что все строки кода проверяются в тестах хотя бы по одному разу (чаще всего генерируется отчёт в HTML с визуализированным подсчётом числа раз, которые каждая строка вызывается в тестах)
+   * Отсутствие в Git лишних файлов, например, бинарных
+* Есть утилиты, которые симулируют запуски GitHub Actions локально (не на сервере), например, [act](https://github.com/nektos/act)
 
+Ресурсы, которые можно почитать для углубления в тему:
+
+* TProger: [YAML за 5 минут](https://tproger.ru/translations/yaml-za-5-minut-sintaksis-i-osnovnye-vozmozhnosti)
+* Wikipedia: [List of build automation software](https://en.wikipedia.org/wiki/List_of_build_automation_software)
