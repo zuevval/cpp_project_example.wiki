@@ -23,3 +23,6 @@ git init
     ```shell
     git clone git@github.com:zuevval/cpp_project_example.git
     ```
+---
+
+Ещё одна полезная ссылка: https://learngitbranching.js.org/?locale=ru_RU
