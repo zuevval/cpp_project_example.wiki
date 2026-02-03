@@ -195,7 +195,7 @@ target_link_libraries(graphConverter PRIVATE nlohmann_json::nlohmann_json)
 
 Для более детального погружения в тему:
 * [CMake Tutorial](https://cmake.org/cmake/help/latest/guide/tutorial/index.html)
-* [Make tutorial](https://makefiletutorial.com/)
+* [Make tutorial](https://makefiletutorial.com/) - по состоянию на 2026 год из России недоступно, но всё же приведу ссылку на случай, если вдруг у вас есть какой-то чудесный способ открывать недоступные сайты
 * [An Introduction to Modern CMake](https://cliutils.gitlab.io/modern-cmake/README.html)
 * StackOverflow: [Why do people hate CMake, and why hasn't a "better CMake" taken its place?](https://stackoverflow.com/beta/discussions/77979031/why-do-people-hate-cmake-and-why-hasnt-a-better-cmake-taken-its-place) (в первую очередь [ответ самого автора](https://stackoverflow.com/beta/discussions/77979031/77979515))
 
